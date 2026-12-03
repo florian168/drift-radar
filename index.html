@@ -4,77 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drift-Radar Ostalb</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: knapp, sportlich, ehrlich – wie ein Streckenbriefing vor dem Wintertraining
-   IDEA: die Zustandstafel an einer Winterstrecke: welcher Tag welche Fahrbahn hat
-   PICTURE: 15-Tage-Streifen mit Schneechance-Säulen und Markierung der "halbnassen" Tage
-   COLOUR and TYPE: Asphalt-Nacht, Schneeweiß, Eis-Cyan als Akzent, Signalrot für Warnungen; Barlow Condensed + Inter
-   LAYOUT: Titel, dann sofort die Tafel; darunter Top-Tage, Anleitung, Regeln, Quellen */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f7fa,#0f141a);--card:light-dark(#ffffff,#18202a);--ink:light-dark(#121820,#eef3f7);
---mute:light-dark(#566270,#9aa8b6);--line:light-dark(#d9e1e8,#2a3542);--ice:light-dark(#0a7fb8,#6fd3ff);
---snow:light-dark(#cfe6f5,#3b5a72);--red:light-dark(#c8231a,#ff5a4a);--good:light-dark(#0a7fb8,#6fd3ff)}
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(rgba(255,255,255,.82),rgba(28,28,30,.82));--ink:light-dark(#1d1d1f,#f5f5f7);
+--mute:light-dark(#6e6e73,#98989d);--line:light-dark(#e5e5ea,#38383a);--ice:light-dark(#007aff,#0a84ff);
+--red:light-dark(#ff3b30,#ff453a);--orange:light-dark(#ff9500,#ff9f0a);--fill:light-dark(#f2f2f7,#2c2c2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;letter-spacing:-.01em}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(36px,6vw,52px);font-weight:800}
-h2{font-size:clamp(28px,4vw,36px);font-weight:800;margin-bottom:16px}
-h3{font-size:22px;font-weight:600}
-.lead{color:var(--mute);max-width:66ch;margin:10px 0 0}
-.top{border-top:6px solid var(--ice)}
-.board{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;overflow-x:auto}
-.d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:10px;text-align:center}
-.d.hot{background:color-mix(in srgb,var(--ice) 16%,transparent);outline:2px solid var(--ice)}
-.d .wd{font-weight:600;font-size:14px}.d .dt{font-size:13px;color:var(--mute)}
-.bar{height:120px;width:100%;max-width:34px;border-radius:6px;position:relative;overflow:hidden;
-background:linear-gradient(to top,var(--line) 0 20%,color-mix(in srgb,var(--ice) 35%,transparent) 20% 60%,color-mix(in srgb,var(--red) 30%,transparent) 60% 100%)}
-.bar i{position:absolute;left:-2px;right:-2px;height:5px;margin-bottom:-2px;bottom:0;background:var(--ink);border-radius:3px;transition:bottom .8s}
-.d.hot .bar i{background:var(--ice);box-shadow:0 0 0 2px var(--bg)}
-.d.deep .bar i{background:var(--red)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,48px);font-weight:700;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:17px;font-weight:600}
+.sub{margin:4px 0 0;font-size:clamp(20px,2.6vw,24px);font-weight:600;color:var(--mute);letter-spacing:-.015em}
+.top{padding-top:clamp(32px,5vw,64px)}
+.board{margin-top:24px;background:var(--card);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06)}
+.days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border-radius:16px;text-align:center;transition:background .2s}
+.d.hot{background:color-mix(in srgb,var(--ice) 12%,transparent)}
+.d.deep{background:color-mix(in srgb,var(--red) 9%,transparent)}
+.d .wd{font-weight:600;font-size:15px}.d .dt{font-size:12px;color:var(--mute);margin-top:-4px}
+.bar{height:110px;width:8px;border-radius:99px;position:relative;margin:6px 0;
+background:linear-gradient(to top,var(--line) 0 20%,color-mix(in srgb,var(--ice) 45%,transparent) 20% 60%,color-mix(in srgb,var(--red) 40%,transparent) 60% 100%)}
+.bar i{position:absolute;left:50%;width:16px;height:16px;margin:0 0 -8px -8px;bottom:0;border-radius:50%;background:#fff;border:3px solid var(--mute);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:bottom .6s cubic-bezier(.2,.8,.2,1)}
+.d.hot .bar i{border-color:var(--ice)}.d.deep .bar i{border-color:var(--red)}
+.pc{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.tmp{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;max-width:100%;line-height:1.2;text-align:center}
+.d .tag{white-space:normal;padding:3px 6px}
+.t-top{background:var(--ice);color:#fff}.t-maybe{background:var(--fill);color:var(--ice)}
+.t-ice{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}.t-dry{color:var(--mute)}
 .t-deep{background:var(--red);color:#fff}
-.zones{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
-.zones b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.pc{font-size:13px;font-weight:600}
-.tmp{font-size:13px;color:var(--mute);white-space:nowrap}
-.tag{font-size:13px;font-weight:600;padding:2px 5px;border-radius:6px;max-width:100%;line-height:1.2;text-align:center}
-.d .tag{white-space:normal;font-size:12px;padding:2px 3px}.legend .tag{white-space:nowrap}
-.t-top{background:var(--ice);color:var(--bg)}.t-maybe{border:1px solid var(--ice);color:var(--ice)}
-.t-ice{border:1px solid var(--red);color:var(--red)}.t-dry{color:var(--mute)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:var(--mute)}
-.loc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
-.loc label{font-weight:600}
-.loc input{flex:1 1 220px;min-height:44px;padding:0 14px;font:16px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.loc button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ice);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
-.loc input:focus-visible,.loc button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}
-.key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:-8px;vertical-align:-1px}
-.re{background:none;border:0;padding:0 4px;min-height:32px;color:var(--ice);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
-.sub{margin:6px 0 0;font:600 clamp(20px,3vw,26px)/1.1 "Barlow Condensed",Inter,sans-serif;color:var(--ice)}
-.stamp{font-size:13px;color:var(--mute);margin-top:8px}
-.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.pick .big{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;color:var(--ice);line-height:1}
-.pick p{margin:8px 0 0;color:var(--mute)}
-.steps{counter-reset:s;display:grid;gap:14px;max-width:860px}
-.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.step::before{counter-increment:s;content:counter(s);font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--ice)}
-.step p{margin:6px 0 0}
-.warn{border-left:6px solid var(--red);background:var(--card);border-radius:10px;padding:16px 18px;max-width:860px}
-.warn h3{color:var(--red)}
-ul{padding-left:20px;margin:8px 0 0}li{margin:4px 0}
-a{color:var(--ice)}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;font-weight:600}
-.links a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
-footer{font-size:13px;color:var(--mute)}
-@media(max-width:700px){.days{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.bar{height:80px}.tag{font-size:12px;padding:2px 3px}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.key span{white-space:nowrap}.key b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
+.stamp{font-size:13px;color:var(--mute);margin:8px 0 0}
+.re{background:none;border:0;padding:0 4px;min-height:32px;color:var(--ice);font:inherit;font-weight:600;cursor:pointer}
+.loc{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.loc label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.loc input{flex:1 1 220px;min-height:48px;padding:0 18px;font:17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border-radius:14px;border:0;background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+.loc button{min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--ice);color:#fff;font:600 17px -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer;transition:transform .1s,opacity .2s}
+.loc button:active{transform:scale(.97);opacity:.85}
+.loc input:focus-visible,.loc button:focus-visible,.re:focus-visible{outline:3px solid color-mix(in srgb,var(--ice) 50%,transparent);outline-offset:2px}
+#board2 h3{font-size:20px;margin-bottom:8px}
+.picks{display:none}
+footer{font-size:12px;color:var(--mute);text-align:center}
+@media(max-width:700px){.days{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:8px}.bar{height:80px}.board{padding:14px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.bar i,.d{transition:none}}
 </style>
 </head>
 <body>
@@ -144,7 +121,7 @@ footer{font-size:13px;color:var(--mute)}
 <div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
 <span class="pc">0 cm</span><span class="tmp">5° / -1°</span><span class="tmp">35 %</span>
 <span class="tag t-maybe">Vielleicht</span></div></div>
-<p class="key"><b style="background:var(--line)"></b>kein Schnee <b style="background:color-mix(in srgb,var(--ice) 35%,transparent)"></b>bis 3 cm = Top <b style="background:color-mix(in srgb,var(--red) 30%,transparent)"></b>über 3 cm = viel Schnee</p>
+<p class="key"><span><b style="background:var(--line)"></b> kein Schnee</span><span><b style="background:color-mix(in srgb,var(--ice) 45%,transparent)"></b> bis 3 cm = Top</span><span><b style="background:color-mix(in srgb,var(--red) 40%,transparent)"></b> über 3 cm = viel Schnee</span></p>
 <p class="stamp"><span id="stamp">Gespeicherte Vorhersage vom 3. Dezember 2026.</span> <button id="reload" class="re">Aktualisieren</button></p>
 </div>
 </div>
@@ -152,7 +129,7 @@ footer{font-size:13px;color:var(--mute)}
 
 <section class="band" style="padding-top:8px">
 <div class="wrap">
-<h2 style="font-size:26px;margin-bottom:10px">Anderer Ort</h2>
+<h2 style="margin-bottom:12px">Anderer Ort</h2>
 <form id="loc" class="loc" style="margin-top:0">
 <label for="q">Ort</label>
 <input id="q" name="q" type="text" placeholder="z. B. Aalen, Ulm oder 89518" autocomplete="off">
