@@ -55,6 +55,7 @@ background:linear-gradient(to top,var(--line) 0 20%,color-mix(in srgb,var(--ice)
 .key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}
 .key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:-8px;vertical-align:-1px}
 .re{background:none;border:0;padding:0 4px;min-height:32px;color:var(--ice);font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+.sub{margin:6px 0 0;font:600 clamp(20px,3vw,26px)/1.1 "Barlow Condensed",Inter,sans-serif;color:var(--ice)}
 .stamp{font-size:13px;color:var(--mute);margin-top:8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -80,6 +81,7 @@ footer{font-size:13px;color:var(--mute)}
 <header class="band top">
 <div class="wrap">
 <h1>Drift-Radar Königsbronn / Heidenheim</h1>
+<p class="sub">Schneefall</p>
 <div class="board" aria-label="Schnee-Vorhersage 15 Tage">
 <div class="days" id="days"><div class="d " title="Wolkig, kühl">
 <span class="wd">Do</span><span class="dt">03.12.</span>
