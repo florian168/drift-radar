@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drift-Radar Ostalb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp, sportlich, ehrlich – wie ein Streckenbriefing vor dem Wintertraining
+   IDEA: die Zustandstafel an einer Winterstrecke: welcher Tag welche Fahrbahn hat
+   PICTURE: 15-Tage-Streifen mit Schneechance-Säulen und Markierung der "halbnassen" Tage
+   COLOUR and TYPE: Asphalt-Nacht, Schneeweiß, Eis-Cyan als Akzent, Signalrot für Warnungen; Barlow Condensed + Inter
+   LAYOUT: Titel, dann sofort die Tafel; darunter Top-Tage, Anleitung, Regeln, Quellen */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fa,#0f141a);--card:light-dark(#ffffff,#18202a);--ink:light-dark(#121820,#eef3f7);
+--mute:light-dark(#566270,#9aa8b6);--line:light-dark(#d9e1e8,#2a3542);--ice:light-dark(#0a7fb8,#6fd3ff);
+--snow:light-dark(#cfe6f5,#3b5a72);--red:light-dark(#c8231a,#ff5a4a);--good:light-dark(#0a7fb8,#6fd3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,52px);font-weight:800}
+h2{font-size:clamp(28px,4vw,36px);font-weight:800;margin-bottom:16px}
+h3{font-size:22px;font-weight:600}
+.lead{color:var(--mute);max-width:66ch;margin:10px 0 0}
+.top{border-top:6px solid var(--ice)}
+.board{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;overflow-x:auto}
+.d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:10px;text-align:center}
+.d.hot{background:color-mix(in srgb,var(--ice) 16%,transparent);outline:2px solid var(--ice)}
+.d .wd{font-weight:600;font-size:14px}.d .dt{font-size:13px;color:var(--mute)}
+.bar{height:120px;width:100%;max-width:34px;border-radius:6px;position:relative;overflow:hidden;
+background:linear-gradient(to top,var(--line) 0 20%,color-mix(in srgb,var(--ice) 35%,transparent) 20% 60%,color-mix(in srgb,var(--red) 30%,transparent) 60% 100%)}
+.bar i{position:absolute;left:-2px;right:-2px;height:5px;margin-bottom:-2px;bottom:0;background:var(--ink);border-radius:3px;transition:bottom .8s}
+.d.hot .bar i{background:var(--ice);box-shadow:0 0 0 2px var(--bg)}
+.d.deep .bar i{background:var(--red)}
+.t-deep{background:var(--red);color:#fff}
+.zones{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.zones b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pc{font-size:13px;font-weight:600}
+.tmp{font-size:13px;color:var(--mute);white-space:nowrap}
+.tag{font-size:13px;font-weight:600;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.t-top{background:var(--ice);color:var(--bg)}.t-maybe{border:1px solid var(--ice);color:var(--ice)}
+.t-ice{border:1px solid var(--red);color:var(--red)}.t-dry{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:var(--mute)}
+.loc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+.loc label{font-weight:600}
+.loc input{flex:1 1 220px;min-height:44px;padding:0 14px;font:16px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.loc button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ice);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
+.loc input:focus-visible,.loc button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.stamp{font-size:13px;color:var(--mute);margin-top:8px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pick .big{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;color:var(--ice);line-height:1}
+.pick p{margin:8px 0 0;color:var(--mute)}
+.steps{counter-reset:s;display:grid;gap:14px;max-width:860px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step::before{counter-increment:s;content:counter(s);font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--ice)}
+.step p{margin:6px 0 0}
+.warn{border-left:6px solid var(--red);background:var(--card);border-radius:10px;padding:16px 18px;max-width:860px}
+.warn h3{color:var(--red)}
+ul{padding-left:20px;margin:8px 0 0}li{margin:4px 0}
+a{color:var(--ice)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;font-weight:600}
+.links a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:700px){.days{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.bar{height:80px}.tag{font-size:12px;padding:2px 3px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>Drift-Radar Königsbronn / Heidenheim</h1>
+<p class="lead">Wann liegt eine dünne, halbnasse Schneeschicht – und wann richtig viel? Die nächsten 15 Tage auf einen Blick.</p>
+<div class="board" aria-label="Schnee-Vorhersage 15 Tage">
+<div class="days" id="days"><div class="d " title="Wolkig, kühl">
+<span class="wd">Do</span><span class="dt">03.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">1° / -3°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Wolkig, kühl">
+<span class="wd">Fr</span><span class="dt">04.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">0° / -2°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Wolken und Sonne">
+<span class="wd">Sa</span><span class="dt">05.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">1° / -4°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Sonnig bis wolkig">
+<span class="wd">So</span><span class="dt">06.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">0° / -5°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Größtenteils sonnig">
+<span class="wd">Mo</span><span class="dt">07.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">0° / -5°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Überwiegend sonnig">
+<span class="wd">Di</span><span class="dt">08.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">1° / -3°</span><span class="tmp">0 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d hot" title="Morgens Schnee-Regen-Mix">
+<span class="wd">Mi</span><span class="dt">09.12.</span>
+<div class="bar" aria-label="0,51 cm Schnee"><i style="bottom:26.8%"></i></div>
+<span class="pc">0,51 cm</span><span class="tmp">4° / 0°</span><span class="tmp">55 %</span>
+<span class="tag t-top">Top</span></div><div class="d hot" title="Schnee-Regen-Mix">
+<span class="wd">Do</span><span class="dt">10.12.</span>
+<div class="bar" aria-label="0,36 cm Schnee"><i style="bottom:24.8%"></i></div>
+<span class="pc">0,36 cm</span><span class="tmp">3° / 0°</span><span class="tmp">55 %</span>
+<span class="tag t-top">Top</span></div><div class="d hot" title="Morgens Schnee-Regen-Mix">
+<span class="wd">Fr</span><span class="dt">11.12.</span>
+<div class="bar" aria-label="0,53 cm Schnee"><i style="bottom:27.066666666666666%"></i></div>
+<span class="pc">0,53 cm</span><span class="tmp">3° / -1°</span><span class="tmp">56 %</span>
+<span class="tag t-top">Top</span></div><div class="d " title="Wechselnd bewölkt">
+<span class="wd">Sa</span><span class="dt">12.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">3° / 0°</span><span class="tmp">7 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Wolkig">
+<span class="wd">So</span><span class="dt">13.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">4° / -1°</span><span class="tmp">19 %</span>
+<span class="tag t-maybe">Vielleicht</span></div><div class="d " title="Nachmittags leichter Regen">
+<span class="wd">Mo</span><span class="dt">14.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">5° / 0°</span><span class="tmp">9 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Wolkig">
+<span class="wd">Di</span><span class="dt">15.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">4° / -1°</span><span class="tmp">1 %</span>
+<span class="tag t-dry">Trocken</span></div><div class="d " title="Wolkig">
+<span class="wd">Mi</span><span class="dt">16.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">2° / -3°</span><span class="tmp">0 %</span>
+<span class="tag t-ice">Glätte?</span></div><div class="d " title="Morgens evtl. Schauer">
+<span class="wd">Do</span><span class="dt">17.12.</span>
+<div class="bar" aria-label="0 cm Schnee"><i style="bottom:6%"></i></div>
+<span class="pc">0 cm</span><span class="tmp">5° / -1°</span><span class="tmp">35 %</span>
+<span class="tag t-maybe">Vielleicht</span></div></div>
+<div class="legend">
+<span><span class="tag t-top">Top</span> dünne nasse Schicht erwartet</span>
+<span><span class="tag t-maybe">Vielleicht</span> etwas Schnee möglich</span>
+<span><span class="tag t-deep">Viel Schnee</span> mehr als 3 cm</span>
+<span><span class="tag t-ice">Glätte?</span> gefrierender Regen möglich</span>
+</div>
+<div class="zones">
+<span>Der Strich in der Säule zeigt die erwartete Schneeschicht:</span>
+<span><b style="background:var(--line)"></b>kein Schnee</span>
+<span><b style="background:color-mix(in srgb,var(--ice) 35%,transparent)"></b>leicht und nass (0–3 cm)</span>
+<span><b style="background:color-mix(in srgb,var(--red) 30%,transparent)"></b>viel Schnee (über 3 cm)</span>
+</div>
+<p class="stamp" id="stamp">Gespeicherte Vorhersage vom 3. Dezember 2026 – Live-Daten werden geladen, sobald die Seite im Browser läuft.</p>
+<button id="reload" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer">Jetzt aktualisieren</button>
+</div>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Woanders driften?</h2>
+<form id="loc" class="loc" style="margin-top:0">
+<label for="q">Ort</label>
+<input id="q" name="q" type="text" placeholder="z. B. Aalen, Ulm oder 89518" autocomplete="off">
+<button type="submit">Vorhersage holen</button>
+</form>
+<p class="stamp" id="stamp2"></p>
+<div class="board" id="board2" hidden>
+<h3 id="place2" style="margin-bottom:12px"></h3>
+<div class="days" id="days2"></div>
+<div class="picks" id="picks2" style="margin-top:14px"></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Beste Tage in Königsbronn / Heidenheim</h2>
+<div class="picks" id="picks"><div class="pick"><div class="big">Mi 09.12.</div>
+<p>Morgens Schnee-Regen-Mix · ca. 0,51 cm Neuschnee · 0° bis 4° · 55 % Schneechance</p></div><div class="pick"><div class="big">Do 10.12.</div>
+<p>Schnee-Regen-Mix · ca. 0,36 cm Neuschnee · 0° bis 3° · 55 % Schneechance</p></div><div class="pick"><div class="big">Fr 11.12.</div>
+<p>Morgens Schnee-Regen-Mix · ca. 0,53 cm Neuschnee · -1° bis 3° · 56 % Schneechance</p></div><div class="pick"><h3>Was ist ein Top-Tag?</h3><p>Bis 3 cm Neuschnee und nachts um oder unter 0 Grad: die dünne, matschige Schicht, die du willst. Am besten morgens, bevor sie wegtaut.</p></div></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Live-Radar checken</h2>
+<p class="lead">Die Tafel oben ist ein Schnappschuss. Am Vorabend und morgens vorm Losfahren auf dem Radar schauen, ob der Schnee wirklich kommt und liegen bleibt.</p>
+<div class="links">
+<a href="https://www.wetteronline.de/regenradar/heidenheim">Regenradar WetterOnline</a>
+<a href="https://www.dwd.de/DE/leistungen/radarbild_film/radarbild_film.html">DWD Radarfilm</a>
+<a href="https://14-tage-wettervorhersage.de/wetter/heidenheim-an-der-brenz/vorhersage/171777">14-Tage-Prognose Heidenheim</a>
+<a href="https://www.wetterdienst.de/Deutschlandwetter/Schnaitheim_Heidenheim_an_der_Brenz/Vorhersage/Modellvergleich/">Modellvergleich</a>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">created by flomado</div></footer>
+
+<script>
+{
+const W=[
+["Do","03.12.",1,-3,0,0,1,"Wolkig, kühl"],
+["Fr","04.12.",0,-2,0,0,2,"Wolkig, kühl"],
+["Sa","05.12.",1,-4,0,0,0,"Wolken und Sonne"],
+["So","06.12.",0,-5,0,0,1,"Sonnig bis wolkig"],
+["Mo","07.12.",0,-5,0,0,0,"Größtenteils sonnig"],
+["Di","08.12.",1,-3,0,0,0,"Überwiegend sonnig"],
+["Mi","09.12.",4,0,55,0.51,0,"Morgens Schnee-Regen-Mix"],
+["Do","10.12.",3,0,55,0.36,2,"Schnee-Regen-Mix"],
+["Fr","11.12.",3,-1,56,0.53,1,"Morgens Schnee-Regen-Mix"],
+["Sa","12.12.",3,0,7,0,0,"Wechselnd bewölkt"],
+["So","13.12.",4,-1,19,0,0,"Wolkig"],
+["Mo","14.12.",5,0,9,0,0,"Nachmittags leichter Regen"],
+["Di","15.12.",4,-1,1,0,0,"Wolkig"],
+["Mi","16.12.",2,-3,0,0,10,"Wolkig"],
+["Do","17.12.",5,-1,35,0,0,"Morgens evtl. Schauer"]];
+const rate=([, ,mx,mn,p,cm,fr])=>cm>3?["deep","Viel Schnee"]:cm>0&&mn<=0?["top","Top"]:fr>=10?["ice","Glätte?"]:p>=15?["maybe","Vielleicht"]:["dry","Trocken"];
+const lvl=cm=>cm<=0?6:cm<=3?20+cm/3*40:60+Math.min((cm-3)/12,1)*37;
+const cls={top:"hot",deep:"deep"};
+const cmT=v=>String(v).replace(".",",");
+const topCard=d=>`<div class="pick"><div class="big">${d[0]} ${d[1]}</div>
+<p>${d[7]} · ca. ${cmT(d[5])} cm Neuschnee · ${d[3]}° bis ${d[2]}° · ${d[4]} % Schneechance</p></div>`;
+const render=(data,daysId,picksId,extra)=>{
+const box=document.getElementById(daysId);
+box.innerHTML=data.map(d=>{const[k,l]=rate(d);return `<div class="d ${cls[k]||""}" title="${d[7]}">
+<span class="wd">${d[0]}</span><span class="dt">${d[1]}</span>
+<div class="bar" aria-label="${cmT(d[5])} cm Schnee"><i style="bottom:${lvl(d[5])}%"></i></div>
+<span class="pc">${cmT(d[5])} cm</span><span class="tmp">${d[2]}° / ${d[3]}°</span><span class="tmp">${d[4]} %</span>
+<span class="tag t-${k}">${l}</span></div>`}).join("");
+const tops=data.filter(d=>rate(d)[0]==="top");
+document.getElementById(picksId).innerHTML=(tops.length?tops.map(topCard).join(""):
+`<div class="pick"><h3>Gerade kein Top-Tag</h3><p>In den nächsten zwei Wochen ist keine dünne, nasse Schneeschicht in Sicht.</p></div>`)+(extra?
+`<div class="pick"><h3>Was ist ein Top-Tag?</h3><p>Bis 3 cm Neuschnee und nachts um oder unter 0 Grad: die dünne, matschige Schicht, die du willst. Am besten morgens, bevor sie wegtaut.</p></div>`:"");
+};
+const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const SNOW=[71,73,75,77,85,86],FREEZE=[56,57,66,67];
+const TXT={0:"Klar",1:"Überwiegend klar",2:"Teils bewölkt",3:"Bedeckt",45:"Nebel",48:"Reifnebel",51:"Leichter Niesel",53:"Niesel",55:"Starker Niesel",56:"Gefrierender Niesel",57:"Gefrierender Niesel",61:"Leichter Regen",63:"Regen",65:"Starker Regen",66:"Gefrierender Regen",67:"Gefrierender Regen",71:"Leichter Schneefall",73:"Schneefall",75:"Starker Schneefall",77:"Schneegriesel",80:"Regenschauer",81:"Regenschauer",82:"Heftige Schauer",85:"Schneeschauer",86:"Starke Schneeschauer",95:"Gewitter",96:"Gewitter mit Hagel",99:"Gewitter mit Hagel"};
+const stamp=document.getElementById("stamp"),stamp2=document.getElementById("stamp2");
+const HOME={name:"Königsbronn / Heidenheim",lat:48.71,lon:10.13};
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const WHY=()=>inFrame?"Live-Daten sind in dieser Vorschau blockiert. Lade die Datei herunter und öffne sie direkt in Chrome oder Safari.":!navigator.onLine?"Kein Internet – bitte Verbindung prüfen.":"Der Wetterdienst hat nicht geantwortet. Öffne die Datei direkt im Browser (Chrome oder Safari), nicht in einer Datei-Vorschau.";
+const now=()=>new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+const fetchDays=async L=>{
+const u="https://api.open-meteo.com/v1/forecast?latitude="+L.lat+"&longitude="+L.lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=15";
+const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+const j=(await r.json()).daily;
+return j.time.map((t,i)=>{const[y,m,dd]=t.split("-").map(Number);const dt=new Date(y,m-1,dd);
+const code=j.weather_code[i],pp=j.precipitation_probability_max[i]??0,sn=Math.round((j.snowfall_sum[i]??0)*100)/100;
+return[WD[dt.getDay()],String(dd).padStart(2,"0")+"."+String(m).padStart(2,"0")+".",Math.round(j.temperature_2m_max[i]),Math.round(j.temperature_2m_min[i]),
+sn>0||SNOW.includes(code)?pp:0,sn,FREEZE.includes(code)?pp:0,TXT[code]||"–"]});
+};
+const load=async()=>{
+stamp.textContent="Lade aktuelle Vorhersage …";
+try{render(await fetchDays(HOME),"days","picks",true);
+stamp.textContent="Live von Open-Meteo, Stand "+now()+" Uhr. Ab etwa Tag 7 nur noch Trend.";
+}catch(e){render(W,"days","picks",true);stamp.textContent=WHY()+" Solange zeige ich die gespeicherte Vorhersage vom 3. Dezember 2026.";}
+};
+const qIn=document.getElementById("q"),board2=document.getElementById("board2");
+let OTHER=null;
+const loadOther=async()=>{
+if(!OTHER)return;
+stamp2.textContent="Lade Vorhersage für "+OTHER.name+" …";
+try{const data=await fetchDays(OTHER);
+document.getElementById("place2").textContent=OTHER.name;board2.hidden=false;
+render(data,"days2","picks2",false);
+stamp2.textContent="Live von Open-Meteo, Stand "+now()+" Uhr.";
+}catch(e){stamp2.textContent=WHY()}
+};
+document.getElementById("loc").addEventListener("submit",async e=>{
+e.preventDefault();const q=qIn.value.trim();if(!q)return;
+stamp2.textContent="Suche „"+q+"“ …";
+try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=de&format=json");
+const g=(await r.json()).results;
+if(!g||!g.length){stamp2.textContent="Ort „"+q+"“ nicht gefunden – probier einen größeren Ort in der Nähe.";return}
+const h=g[0];OTHER={name:h.name+(h.admin1?", "+h.admin1:""),q:h.name,lat:h.latitude,lon:h.longitude};
+try{localStorage.setItem("driftOther",JSON.stringify(OTHER))}catch(e){}
+qIn.value=h.name;loadOther();
+}catch(err){stamp2.textContent=WHY()}
+});
+try{const sv=JSON.parse(localStorage.getItem("driftOther"));if(sv&&sv.lat){OTHER=sv;qIn.value=sv.q||sv.name}}catch(e){}
+document.getElementById("reload").addEventListener("click",()=>{load();loadOther()});
+load();loadOther();
+}
+</script>
+</body>
+</html>
