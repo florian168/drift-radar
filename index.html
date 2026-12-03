@@ -146,7 +146,7 @@ footer{font-size:13px;color:var(--mute)}
 <span><span class="tag t-ice">Glätte?</span> gefrierender Regen möglich</span>
 </div>
 <div class="zones">
-<span>Der Strich in der Säule zeigt die erwartete Schneeschicht:</span>
+<span>Der Strich in der Säule zeigt, wie viel Schnee am Boden liegt (höchster Wert des Tages):</span>
 <span><b style="background:var(--line)"></b>kein Schnee</span>
 <span><b style="background:color-mix(in srgb,var(--ice) 35%,transparent)"></b>leicht und nass (0–3 cm)</span>
 <span><b style="background:color-mix(in srgb,var(--red) 30%,transparent)"></b>viel Schnee (über 3 cm)</span>
@@ -178,9 +178,9 @@ footer{font-size:13px;color:var(--mute)}
 <div class="wrap">
 <h2>Beste Tage in Königsbronn / Heidenheim</h2>
 <div class="picks" id="picks"><div class="pick"><div class="big">Mi 09.12.</div>
-<p>Morgens Schnee-Regen-Mix · ca. 0,51 cm Neuschnee · 0° bis 4° · 55 % Schneechance</p></div><div class="pick"><div class="big">Do 10.12.</div>
-<p>Schnee-Regen-Mix · ca. 0,36 cm Neuschnee · 0° bis 3° · 55 % Schneechance</p></div><div class="pick"><div class="big">Fr 11.12.</div>
-<p>Morgens Schnee-Regen-Mix · ca. 0,53 cm Neuschnee · -1° bis 3° · 56 % Schneechance</p></div><div class="pick"><h3>Was ist ein Top-Tag?</h3><p>Bis 3 cm Neuschnee und nachts um oder unter 0 Grad: die dünne, matschige Schicht, die du willst. Am besten morgens, bevor sie wegtaut.</p></div></div>
+<p>Morgens Schnee-Regen-Mix · ca. 0,51 cm Schnee liegen · 0,51 cm Neuschnee · 0° bis 4°</p></div><div class="pick"><div class="big">Do 10.12.</div>
+<p>Schnee-Regen-Mix · ca. 0,36 cm Schnee liegen · 0,36 cm Neuschnee · 0° bis 3°</p></div><div class="pick"><div class="big">Fr 11.12.</div>
+<p>Morgens Schnee-Regen-Mix · ca. 0,53 cm Schnee liegen · 0,53 cm Neuschnee · -1° bis 3°</p></div><div class="pick"><h3>Was ist ein Top-Tag?</h3><p>Bis 3 cm Neuschnee und nachts um oder unter 0 Grad: die dünne, matschige Schicht, die du willst. Am besten morgens, bevor sie wegtaut.</p></div></div>
 </div>
 </section>
 
@@ -217,12 +217,12 @@ const W=[
 ["Di","15.12.",4,-1,1,0,0,"Wolkig"],
 ["Mi","16.12.",2,-3,0,0,10,"Wolkig"],
 ["Do","17.12.",5,-1,35,0,0,"Morgens evtl. Schauer"]];
-const rate=([, ,mx,mn,p,cm,fr])=>cm>3?["deep","Viel Schnee"]:cm>0&&mn<=0?["top","Top"]:fr>=10?["ice","Glätte?"]:p>=15?["maybe","Vielleicht"]:["dry","Trocken"];
+const rate=([, ,mx,mn,p,cm,fr])=>cm>3?["deep","Viel Schnee"]:cm>0?["top","Top"]:fr>=10?["ice","Glätte?"]:p>=15?["maybe","Vielleicht"]:["dry","Trocken"];
 const lvl=cm=>cm<=0?6:cm<=3?20+cm/3*40:60+Math.min((cm-3)/12,1)*37;
 const cls={top:"hot",deep:"deep"};
 const cmT=v=>String(v).replace(".",",");
 const topCard=d=>`<div class="pick"><div class="big">${d[0]} ${d[1]}</div>
-<p>${d[7]} · ca. ${cmT(d[5])} cm Neuschnee · ${d[3]}° bis ${d[2]}° · ${d[4]} % Schneechance</p></div>`;
+<p>${d[7]} · ca. ${cmT(d[5])} cm Schnee liegen${(d[8]??d[5])>0?" · "+cmT(d[8]??d[5])+" cm Neuschnee":""} · ${d[3]}° bis ${d[2]}°</p></div>`;
 const render=(data,daysId,picksId,extra)=>{
 const box=document.getElementById(daysId);
 box.innerHTML=data.map(d=>{const[k,l]=rate(d);return `<div class="d ${cls[k]||""}" title="${d[7]}">
@@ -244,13 +244,15 @@ const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 const WHY=()=>inFrame?"Live-Daten sind in dieser Vorschau blockiert. Lade die Datei herunter und öffne sie direkt in Chrome oder Safari.":!navigator.onLine?"Kein Internet – bitte Verbindung prüfen.":"Der Wetterdienst hat nicht geantwortet. Öffne die Datei direkt im Browser (Chrome oder Safari), nicht in einer Datei-Vorschau.";
 const now=()=>new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
 const fetchDays=async L=>{
-const u="https://api.open-meteo.com/v1/forecast?latitude="+L.lat+"&longitude="+L.lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=15";
+const u="https://api.open-meteo.com/v1/forecast?latitude="+L.lat+"&longitude="+L.lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max&hourly=snow_depth&timezone=auto&forecast_days=15";
 const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
-const j=(await r.json()).daily;
+const all=await r.json(),j=all.daily,h=all.hourly||{time:[],snow_depth:[]};
+const depth={};h.time.forEach((t,i)=>{const k=t.slice(0,10),v=h.snow_depth[i];if(v!=null)depth[k]=Math.max(depth[k]??0,v)});
+const r2=v=>Math.round(v*10)/10;
 return j.time.map((t,i)=>{const[y,m,dd]=t.split("-").map(Number);const dt=new Date(y,m-1,dd);
-const code=j.weather_code[i],pp=j.precipitation_probability_max[i]??0,sn=Math.round((j.snowfall_sum[i]??0)*100)/100;
+const code=j.weather_code[i],pp=j.precipitation_probability_max[i]??0,sn=r2(j.snowfall_sum[i]??0),dp=r2((depth[t]??0)*100);
 return[WD[dt.getDay()],String(dd).padStart(2,"0")+"."+String(m).padStart(2,"0")+".",Math.round(j.temperature_2m_max[i]),Math.round(j.temperature_2m_min[i]),
-sn>0||SNOW.includes(code)?pp:0,sn,FREEZE.includes(code)?pp:0,TXT[code]||"–"]});
+sn>0||SNOW.includes(code)?pp:0,Math.max(dp,sn),FREEZE.includes(code)?pp:0,TXT[code]||"–",sn]});
 };
 const load=async()=>{
 stamp.textContent="Lade aktuelle Vorhersage …";
@@ -275,7 +277,7 @@ stamp2.textContent="Suche „"+q+"“ …";
 try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=de&format=json");
 const g=(await r.json()).results;
 if(!g||!g.length){stamp2.textContent="Ort „"+q+"“ nicht gefunden – probier einen größeren Ort in der Nähe.";return}
-const h=g[0];OTHER={name:h.name+(h.admin1?", "+h.admin1:""),q:h.name,lat:h.latitude,lon:h.longitude};
+const h=g[0];OTHER={name:h.name+(h.admin1&&h.admin1!==h.name?", "+h.admin1:"")+(h.country&&h.country!=="Deutschland"?", "+h.country:""),q:h.name,lat:h.latitude,lon:h.longitude};
 try{localStorage.setItem("driftOther",JSON.stringify(OTHER))}catch(e){}
 qIn.value=h.name;loadOther();
 }catch(err){stamp2.textContent=WHY()}
